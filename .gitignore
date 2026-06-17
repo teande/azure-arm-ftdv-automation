@@ -1,0 +1,31 @@
+# macOS / editor noise
+.DS_Store
+.vscode/
+.idea/
+
+# Azure Functions local-only settings and generated output
+azure-function/FtdConfigurator/local.settings.json
+azure-function/FtdConfigurator/bin/
+azure-function/FtdConfigurator/obj/
+azure-function/FtdConfigurator/publish/
+
+# ARM parameter files can contain passwords, function keys, and SCC tokens.
+azure-arm/ftdv-parameter.json
+azure-arm/*-parameter.local.json
+azure-arm/*.parameters.local.json
+
+# Logs and temporary output
+*.log
+*.tmp
+*.bak
+*.bk
+
+# Credential and private key material
+*.pem
+*.key
+*.pfx
+*.p12
+*.jks
+*.keystore
+id_rsa
+id_ed25519

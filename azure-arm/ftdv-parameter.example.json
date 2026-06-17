@@ -1,0 +1,105 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2015-01-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "ftdOSVersion": {
+      "value": "FTDv-10.0.0"
+    },
+    "adminPassword": {
+      "value": "Cisco@123"
+    },
+    "adminUsername": {
+      "value": "cisco"
+    },
+    "availabilityZone": {
+      "value": 0
+    },
+    "customData": {
+      "value": "{\"AdminPassword\":\"Cisco@123\",\"Hostname\":\"cisco-ftdv\",\"ManageLocally\":\"No\"}"
+    },
+    "mgmtSubnetName": {
+      "value": "gartner-acme-mgmt"
+    },
+    "mgmtSubnetIP": {
+      "value": "10.4.0.10"
+    },
+    "hostMgmtSubnetIP": {
+      "value": "10.4.0.11"
+    },
+    "diagSubnetName": {
+      "value": "gartner-acme-diag"
+    },
+    "diagSubnetIP": {
+      "value": "10.4.1.10"
+    },
+    "insideSubnetName": {
+      "value": "gartner-acme-inside"
+    },
+    "insideTransitSubnetName": {
+      "value": "gartner-acme-inside-transit"
+    },
+    "insideTransitFtdIP": {
+      "value": "10.4.4.10"
+    },
+    "insideMachine1IP": {
+      "value": "10.4.2.11"
+    },
+    "insideMachine2IP": {
+      "value": "10.4.2.12"
+    },
+    "outsideSubnetName": {
+      "value": "gartner-acme-outside"
+    },
+    "outsideTransitSubnetName": {
+      "value": "gartner-acme-outside-transit"
+    },
+    "outsideTransitFtdIP": {
+      "value": "10.4.5.10"
+    },
+    "outsideMachineIP": {
+      "value": "10.4.3.11"
+    },
+    "insideMachine1": {
+      "value": "gartner-inside-machine1"
+    },
+    "insideMachine2": {
+      "value": "gartner-inside-machine2"
+    },
+    "outsideMachine": {
+      "value": "gartner-outside-machine"
+    },
+    "virtualNetworkName": {
+      "value": "gartner-acme-vnet"
+    },
+    "vmName": {
+      "value": "gartner-acme-ftdv"
+    },
+    "vmSize": {
+      "value": "Standard_D16s_v3"
+    },
+    "location": {
+      "value": "EastUS"
+    },
+    "functionAppUrl": {
+      "value": "https://ftdconfiguratorfunctions-e7dkhdbdgwazbee9.eastus-01.azurewebsites.net"
+    },
+    "functionAppKey": {
+      "value": "REPLACE_WITH_FUNCTION_APP_KEY"
+    },
+    "sccToken": {
+      "value": "REPLACE_WITH_SCC_API_TOKEN"
+    },
+    "sccBaseUrl": {
+      "value": "https://us.manage.security.cisco.com"
+    },
+    "cdfmcHost": {
+      "value": "REPLACE_WITH_CDFMC_HOST"
+    },
+    "ftdName": {
+      "value": "AZURE_ARM_ftd"
+    },
+    "accessPolicy": {
+      "value": "AZURE_ARM Firewall Policy"
+    }
+  }
+}

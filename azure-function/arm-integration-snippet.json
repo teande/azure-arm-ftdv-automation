@@ -1,0 +1,50 @@
+{
+  "$schema": "This is a SNIPPET — add this resource to azure-arm/ftdv.json after the FTDv VM resource",
+  "_comment": "This deploymentScript resource triggers the Azure Function after FTDv is provisioned",
+
+  "resource": {
+    "type": "Microsoft.Resources/deploymentScripts",
+    "apiVersion": "2020-10-01",
+    "name": "triggerFtdConfiguration",
+    "location": "[resourceGroup().location]",
+    "kind": "AzureCLI",
+    "dependsOn": [
+      "[resourceId('Microsoft.Compute/virtualMachines', parameters('vmName'))]"
+    ],
+    "properties": {
+      "azCliVersion": "2.40.0",
+      "timeout": "PT30M",
+      "retentionInterval": "P1D",
+      "scriptContent": "[concat('curl -s -X POST \"', parameters('functionAppUrl'), '/api/ConfigureFtd?code=', parameters('functionAppKey'), '\" -H \"Content-Type: application/json\" -d @- <<EOF\n{\"scc_token\": \"', parameters('sccToken'), '\", \"cdfmc_host\": \"', parameters('cdfmcHost'), '\", \"ftd_name\": \"', parameters('ftdName'), '\", \"access_policy\": \"', parameters('accessPolicy'), '\", \"ftdv_mgmt_ip\": \"', reference(resourceId('Microsoft.Network/publicIPAddresses', variables('vmMgmtPublicIPName'))).ipAddress, '\"}\nEOF')]"
+    }
+  },
+
+  "parameters_to_add": {
+    "functionAppUrl": {
+      "type": "string",
+      "metadata": { "description": "Azure Function App base URL (e.g., https://ftd-configurator.azurewebsites.net)" }
+    },
+    "functionAppKey": {
+      "type": "securestring",
+      "metadata": { "description": "Azure Function host key for authentication" }
+    },
+    "sccToken": {
+      "type": "securestring",
+      "metadata": { "description": "CDO/SCC API token" }
+    },
+    "cdfmcHost": {
+      "type": "string",
+      "metadata": { "description": "cdFMC hostname (e.g., fmc-xxx.app.us.cdo.cisco.com)" }
+    },
+    "ftdName": {
+      "type": "string",
+      "defaultValue": "AZURE_ARM",
+      "metadata": { "description": "FTD device name in CDO" }
+    },
+    "accessPolicy": {
+      "type": "string",
+      "defaultValue": "AZURE_ARM Firewall Policy",
+      "metadata": { "description": "FMC access control policy name" }
+    }
+  }
+}

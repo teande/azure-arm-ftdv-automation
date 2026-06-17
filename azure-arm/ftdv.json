@@ -1,0 +1,1000 @@
+{
+    "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+    "contentVersion": "1.0.0.0",
+    "parameters": {
+      "ftdOSVersion": {
+        "type": "string",
+        "defaultValue": "FTDv-10.0.0",
+        "allowedValues": [
+          "FTDv-7.6.0",
+          "FTDv-10.0.0"
+        ],
+        "metadata": {
+          "description": "The FTDv version for the VM. This will pick a fully patched image of this given FTDv version."
+        }
+      },
+       "vmName": {
+          "type": "string",
+          "defaultValue": "csf-vm",
+          "metadata": {
+             "description": "Name of the CSF-TDv Virtual Machine."
+          }
+       },
+       "adminUsername": {
+          "type": "string",
+          "defaultValue": "",
+          "metadata": {
+             "description": "Username for the Virtual Machine. admin, Administrator among other values are disallowed - see Azure docs"
+          }
+       },
+       "adminPassword": {
+          "type": "securestring",
+          "defaultValue": "",
+          "metadata": {
+             "description": "Password for the Virtual Machine. Passwords must be 12 to 72 chars and have at least 3 of the following: Lowercase, uppercase, numbers, special chars"
+          }
+       },
+       "availabilityZone": {
+           "type": "int",
+           "defaultValue": 0,
+           "minValue": 0,
+           "maxValue": 3,
+           "metadata": {
+               "description": "Specify the availability zone for deployment. Ensure that selected region supports availability zones and value provided is correct. Set to 0 if you do not want to use Availability Zones"
+           }
+       },
+       "customData": {
+          "type": "string",
+          "defaultValue": "{\"AdminPassword\": \"Cisco@123\",\"Hostname\": \"cisco-ftdv\", \"ManageLocally\":\"No\"}",
+          "metadata": {
+             "description": "Custom Data (Day 0 config) passed to the CSF-TDv."
+          }
+       },
+       "virtualNetworkResourceGroup": {
+          "type": "string",
+          "defaultValue": "[resourceGroup().name]",
+          "metadata": {
+             "description": "Name of the virtual network's Resource Group"
+          }
+       },
+       "virtualNetworkName": {
+          "type": "string",
+          "defaultValue": "",
+          "metadata": {
+             "description": "Name of the virtual network"
+          }
+       },
+       "mgmtSubnetName": {
+          "type": "string",
+          "defaultValue": "",
+          "metadata": {
+             "description": "The CSF-TDv management interface will attach to this subnet"
+          }
+       },
+       "mgmtSubnetIP": {
+          "type": "string",
+          "defaultValue": "",
+          "metadata": {
+             "description": " IP on the mgmt interface (example: 192.168.0.10)"
+          }
+       },
+       "hostMgmtSubnetIP": {
+         "type": "string",
+         "defaultValue": "",
+         "metadata": {
+            "description": "IP on the mgmt interface of the host machine"
+         }
+       },
+       "diagSubnetName": {
+          "type": "string",
+          "defaultValue": "",
+          "metadata": {
+             "description": "The CSF-TDv diagnostic0/0 interface will attach to this subnet"
+          }
+       },
+       "diagSubnetIP": {
+          "type": "string",
+          "defaultValue": "",
+          "metadata": {
+             "description": "CSF-TDv IP on the diag interface (example: 192.168.1.10)"
+          }
+       },
+       "insideSubnetName": {
+          "type": "string",
+          "defaultValue": "",
+          "metadata": {
+             "description": "The inside VM subnet (10.4.2.0/24)"
+          }
+       },
+       "insideTransitSubnetName": {
+          "type": "string",
+          "defaultValue": "",
+          "metadata": {
+             "description": "The inside-transit subnet (10.4.4.0/24) — FTDv Eth0/0 connects here"
+          }
+       },
+       "insideTransitFtdIP": {
+          "type": "string",
+          "defaultValue": "",
+          "metadata": {
+             "description": "FTDv IP on the inside-transit interface (Eth0/0)"
+          }
+       },
+       "insideMachine1IP": {
+          "type": "string",
+          "defaultValue": "",
+          "metadata": {
+             "description": "IP for inside-machine1"
+          }
+       },
+       "insideMachine2IP": {
+          "type": "string",
+          "defaultValue": "",
+          "metadata": {
+             "description": "IP for inside-machine2"
+          }
+       },
+       "outsideSubnetName": {
+          "type": "string",
+          "defaultValue": "",
+          "metadata": {
+             "description": "The outside VM subnet (10.4.3.0/24)"
+          }
+       },
+       "outsideTransitSubnetName": {
+          "type": "string",
+          "defaultValue": "",
+          "metadata": {
+             "description": "The outside-transit subnet (10.4.5.0/24) — FTDv Eth0/1 connects here"
+          }
+       },
+       "outsideTransitFtdIP": {
+          "type": "string",
+          "defaultValue": "",
+          "metadata": {
+             "description": "FTDv IP on the outside-transit interface (Eth0/1)"
+          }
+       },
+       "outsideMachineIP": {
+          "type": "string",
+          "defaultValue": "",
+          "metadata": {
+             "description": "IP for outside-machine"
+          }
+       },
+       "vmSize": {
+          "type": "string",
+          "defaultValue": "Standard_D16s_v3",
+          "allowedValues": [
+             "Standard_D2s_v3",
+             "Standard_D4s_v3",
+             "Standard_D8s_v3",
+             "Standard_D16s_v3",
+             "Standard_F8s_v2",
+             "Standard_F16s_v2"
+          ],
+          "metadata": {
+             "description": "CSF-TDv VM Size."
+          }
+       },
+       "vmHostSize": {
+          "type": "string",
+          "defaultValue": "Standard_D4s_v3",
+          "allowedValues": [
+             "Standard_D2s_v3",
+             "Standard_D3",
+             "Standard_D3_v2",
+             "Standard_D4_v2",
+             "Standard_D4s_v3",
+             "Standard_D5_v2",
+             "Standard_D8s_v3",
+             "Standard_D16s_v3",
+             "Standard_F8s_v2",
+             "Standard_F16s_v2"
+          ],
+          "metadata": {
+             "description": "Ubuntu test VM Size."
+          }
+       },
+       "insideMachine1": {
+         "type": "string",
+         "defaultValue": "gartner-inside-machine1"
+       },
+       "insideMachine2": {
+         "type": "string",
+         "defaultValue": "gartner-inside-machine2"
+       },
+       "outsideMachine": {
+         "type": "string",
+         "defaultValue": "gartner-outside-machine"
+       },
+       "ubuntuOSVersion": {
+         "type": "string",
+         "defaultValue": "Ubuntu-20.04-LTS"
+       },
+       "location": {
+         "type": "string",
+         "defaultValue": "[resourceGroup().location]",
+         "metadata": {
+           "description": "Location for all resources."
+         }
+       },
+       "functionAppUrl": {
+         "type": "string",
+         "defaultValue": "https://ftdconfiguratorfunctions-e7dkhdbdgwazbee9.eastus-01.azurewebsites.net",
+         "metadata": {
+           "description": "Azure Function App base URL"
+         }
+       },
+       "functionAppKey": {
+         "type": "securestring",
+         "metadata": {
+           "description": "Azure Function host key for authentication"
+         }
+       },
+       "sccToken": {
+         "type": "securestring",
+         "metadata": {
+           "description": "CDO/SCC API token"
+         }
+       },
+       "cdfmcHost": {
+         "type": "string",
+         "metadata": {
+           "description": "cdFMC hostname (e.g., fmc-xxx.app.us.cdo.cisco.com)"
+         }
+       },
+       "ftdName": {
+         "type": "string",
+         "defaultValue": "AZURE_ARM_ftd",
+         "metadata": {
+           "description": "FTD device name in CDO"
+         }
+       },
+       "accessPolicy": {
+         "type": "string",
+         "defaultValue": "AZURE_ARM Firewall Policy",
+         "metadata": {
+           "description": "FMC access control policy name"
+         }
+       },
+       "sccBaseUrl": {
+         "type": "string",
+         "defaultValue": "https://us.manage.security.cisco.com",
+         "metadata": {
+           "description": "CDO/SCC API base URL (us, eu, or apj region)"
+         }
+       }
+    },
+    "variables": {
+       "subnet1Ref": "[resourceId(parameters('virtualNetworkResourceGroup'), 'Microsoft.Network/virtualNetworks/subnets/', parameters('virtualNetworkName'), parameters('mgmtSubnetName'))]",
+       "subnet2Ref": "[resourceId(parameters('virtualNetworkResourceGroup'), 'Microsoft.Network/virtualNetworks/subnets/', parameters('virtualNetworkName'), parameters('diagSubnetName'))]",
+       "insideSubnetRef": "[resourceId(parameters('virtualNetworkResourceGroup'), 'Microsoft.Network/virtualNetworks/subnets/', parameters('virtualNetworkName'), parameters('insideSubnetName'))]",
+       "outsideSubnetRef": "[resourceId(parameters('virtualNetworkResourceGroup'), 'Microsoft.Network/virtualNetworks/subnets/', parameters('virtualNetworkName'), parameters('outsideSubnetName'))]",
+       "insideTransitSubnetRef": "[resourceId(parameters('virtualNetworkResourceGroup'), 'Microsoft.Network/virtualNetworks/subnets/', parameters('virtualNetworkName'), parameters('insideTransitSubnetName'))]",
+       "outsideTransitSubnetRef": "[resourceId(parameters('virtualNetworkResourceGroup'), 'Microsoft.Network/virtualNetworks/subnets/', parameters('virtualNetworkName'), parameters('outsideTransitSubnetName'))]",
+       "vmNic0Name": "[concat(parameters('vmName'),'-nic0')]",
+       "vmNic1Name": "[concat(parameters('vmName'),'-nic1')]",
+       "vmNic2Name": "[concat(parameters('vmName'),'-nic2-inside')]",
+       "vmNic3Name": "[concat(parameters('vmName'),'-nic3-outside')]",
+       "insideMachine1NicName": "[concat(parameters('insideMachine1'),'-nic')]",
+       "insideMachine2NicName": "[concat(parameters('insideMachine2'),'-nic')]",
+       "outsideMachineNicName": "[concat(parameters('outsideMachine'),'-nic')]",
+       "osDiskType": "Standard_LRS",
+       "mgtNsgName": "[concat(parameters('vmName'),'-SSH-SecurityGroup')]",
+       "dataNsgName": "[concat(parameters('vmName'),'-Data-Net-SecurityGroup')]",
+       "vmMgmtPublicIPAddressName": "[concat(parameters('vmName'),'nic0-ip')]",
+       "vmMgmtPublicIPAddressType": "Static",
+       "vmMgmtPublicIPAddressDnsName": "[variables('vmMgmtPublicIPAddressName')]",
+       "outsideMachinePublicIPName": "[concat(parameters('outsideMachine'),'-ip')]",
+       "outsideMachinePublicIPType": "Static",
+       "outsideMachinePublicIPDnsName": "[variables('outsideMachinePublicIPName')]",
+       "selectedAvailZone":"[if(equals(parameters('availabilityZone'), 0), json('null'), array(parameters('availabilityZone')))]",
+       "pipSku": "Standard",
+       "imageReference": {
+        "FTDv-7.6.0": {
+          "publisher": "cisco",
+          "offer": "cisco-ftdv",
+          "sku": "ftdv-azure-byol",
+          "version": "760113.0.0"
+        },
+        "FTDv-10.0.0": {
+          "publisher": "cisco",
+          "offer": "cisco-ftdv",
+          "sku": "cisco-ftdv-x86-byol",
+          "version": "10.00.140"
+        },
+        "Ubuntu-20.04-LTS": {
+            "publisher": "Canonical",
+            "offer": "0001-com-ubuntu-server-jammy",
+            "sku": "22_04-lts-gen2",
+            "version": "latest"
+        }
+      }
+    },
+    "resources": [
+       {
+         "type": "Microsoft.ManagedIdentity/userAssignedIdentities",
+         "apiVersion": "2023-01-31",
+         "name": "ftd-deployscript-identity",
+         "location": "[parameters('location')]"
+       },
+       {
+         "apiVersion": "2023-06-01",
+         "type": "Microsoft.Network/virtualNetworks",
+         "name": "[parameters('virtualNetworkName')]",
+         "location": "[parameters('location')]",
+         "properties":  {
+            "addressSpace": {
+              "addressPrefixes": [
+                "10.4.0.0/16"
+              ]
+            },
+            "subnets": [
+              {
+                "name": "[parameters('mgmtSubnetName')]",
+                "properties": {
+                  "addressPrefix": "10.4.0.0/24"
+                }
+              },
+              {
+                "name": "[parameters('diagSubnetName')]",
+                "properties": {
+                  "addressPrefix": "10.4.1.0/24"
+                }
+              },
+              {
+                "name": "[parameters('insideSubnetName')]",
+                "properties": {
+                  "addressPrefix": "10.4.2.0/24"
+                }
+              },
+              {
+                "name": "[parameters('outsideSubnetName')]",
+                "properties": {
+                  "addressPrefix": "10.4.3.0/24"
+                }
+              },
+              {
+                "name": "[parameters('insideTransitSubnetName')]",
+                "properties": {
+                  "addressPrefix": "10.4.4.0/24"
+                }
+              },
+              {
+                "name": "[parameters('outsideTransitSubnetName')]",
+                "properties": {
+                  "addressPrefix": "10.4.5.0/24"
+                }
+              }
+            ]
+          }
+       },
+       {
+         "type": "Microsoft.Network/routeTables",
+         "apiVersion": "2020-06-01",
+         "name": "insideVMRouteTable",
+         "location": "[parameters('location')]",
+         "properties": {
+           "routes": [
+             {
+               "name": "insideToOutsideViaFTD",
+               "properties": {
+                 "addressPrefix": "10.4.3.0/24",
+                 "nextHopType": "VirtualAppliance",
+                 "nextHopIpAddress": "[parameters('insideTransitFtdIP')]"
+               }
+             },
+             {
+               "name": "insideToInsideViaFTD",
+               "properties": {
+                 "addressPrefix": "10.4.2.0/24",
+                 "nextHopType": "VirtualAppliance",
+                 "nextHopIpAddress": "[parameters('insideTransitFtdIP')]"
+               }
+             }
+           ]
+         }
+       },
+       {
+         "type": "Microsoft.Network/virtualNetworks/subnets",
+         "apiVersion": "2020-06-01",
+         "name": "[concat(parameters('virtualNetworkName'), '/', parameters('insideSubnetName'))]",
+         "dependsOn": [
+           "[resourceId('Microsoft.Network/virtualNetworks', parameters('virtualNetworkName'))]",
+           "[resourceId('Microsoft.Network/routeTables', 'insideVMRouteTable')]"
+         ],
+         "properties": {
+           "addressPrefix": "10.4.2.0/24",
+           "routeTable": {
+             "id": "[resourceId('Microsoft.Network/routeTables', 'insideVMRouteTable')]"
+           }
+         }
+       },
+       {
+         "type": "Microsoft.Network/routeTables",
+         "apiVersion": "2020-06-01",
+         "name": "outsideVMRouteTable",
+         "location": "[parameters('location')]",
+         "dependsOn": [
+            "[resourceId('Microsoft.Network/routeTables', 'insideVMRouteTable')]"
+         ],
+         "properties": {
+           "routes": [
+             {
+               "name": "outsideToInsideViaFTD",
+               "properties": {
+                 "addressPrefix": "10.4.2.0/24",
+                 "nextHopType": "VirtualAppliance",
+                 "nextHopIpAddress": "[parameters('outsideTransitFtdIP')]"
+               }
+             }
+           ]
+         }
+       },
+       {
+         "type": "Microsoft.Network/virtualNetworks/subnets",
+         "apiVersion": "2020-06-01",
+         "name": "[concat(parameters('virtualNetworkName'), '/', parameters('outsideSubnetName'))]",
+         "dependsOn": [
+           "[resourceId('Microsoft.Network/virtualNetworks/subnets', parameters('virtualNetworkName'), parameters('insideSubnetName'))]",
+           "[resourceId('Microsoft.Network/routeTables', 'outsideVMRouteTable')]"
+         ],
+         "properties": {
+           "addressPrefix": "10.4.3.0/24",
+           "routeTable": {
+             "id": "[resourceId('Microsoft.Network/routeTables', 'outsideVMRouteTable')]"
+           }
+         }
+       },
+       {
+          "apiVersion": "2023-06-01",
+          "type": "Microsoft.Network/publicIPAddresses",
+          "name": "[variables('vmMgmtPublicIPAddressName')]",
+          "location": "[parameters('location')]",
+          "sku": {
+              "name": "[variables('pipSku')]"
+          },
+          "properties": {
+             "publicIPAllocationMethod": "[variables('vmMgmtPublicIpAddressType')]",
+             "dnsSettings": {
+                "domainNameLabel": "[variables('vmMgmtPublicIPAddressDnsName')]"
+             }
+          },
+          "zones": "[variables('selectedAvailZone')]"
+       },
+       {
+         "apiVersion": "2023-06-01",
+         "type": "Microsoft.Network/publicIPAddresses",
+         "name": "[variables('outsideMachinePublicIPName')]",
+         "location": "[parameters('location')]",
+         "sku": {
+             "name": "[variables('pipSku')]"
+         },
+         "properties": {
+            "publicIPAllocationMethod": "[variables('outsideMachinePublicIPType')]",
+            "dnsSettings": {
+               "domainNameLabel": "[variables('outsideMachinePublicIPDnsName')]"
+            }
+         },
+         "zones": "[variables('selectedAvailZone')]"
+       },
+       {
+          "apiVersion": "2022-07-01",
+          "type": "Microsoft.Network/networkSecurityGroups",
+          "name": "[variables('mgtNsgName')]",
+          "location": "[parameters('location')]",
+          "properties": {
+             "securityRules": [
+                {
+                   "name": "SSH-Rule",
+                   "properties": {
+                      "description": "Allow SSH",
+                      "protocol": "Tcp",
+                      "sourcePortRange": "*",
+                      "destinationPortRange": "22",
+                      "sourceAddressPrefix": "151.0.0.0/8",
+                      "destinationAddressPrefix": "*",
+                      "access": "Allow",
+                      "priority": 100,
+                      "direction": "Inbound"
+                   }
+                },
+                {
+                   "name": "SSH-FunctionApp-Rule",
+                   "properties": {
+                      "description": "Allow SSH from Azure Function App (VNet-integrated, East US)",
+                      "protocol": "Tcp",
+                      "sourcePortRange": "*",
+                      "destinationPortRange": "22",
+                      "sourceAddressPrefix": "AzureCloud.eastus",
+                      "destinationAddressPrefix": "*",
+                      "access": "Allow",
+                      "priority": 102,
+                      "direction": "Inbound"
+                   }
+                },
+                {
+                   "name": "SFtunnel-Rule",
+                   "properties": {
+                      "description": "Allow tcp 8305",
+                      "protocol": "Tcp",
+                      "sourcePortRange": "*",
+                      "destinationPortRange": "8305",
+                      "sourceAddressPrefix": "*",
+                      "destinationAddressPrefix": "*",
+                      "access": "Allow",
+                      "priority": 101,
+                      "direction": "Inbound"
+                   }
+                }
+             ]
+          }
+       },
+       {
+          "apiVersion": "2022-07-01",
+          "type": "Microsoft.Network/networkSecurityGroups",
+          "name": "[variables('dataNsgName')]",
+          "location": "[parameters('location')]",
+          "properties": {
+                "securityRules": [
+                   {
+                     "name": "SSH-Access",
+                     "properties": {
+                           "description": "Allow ",
+                           "protocol": "*",
+                           "sourcePortRange": "*",
+                           "destinationPortRange": "*",
+                           "sourceAddressPrefix": "151.0.0.0/8",
+                           "destinationAddressPrefix": "*",
+                           "access": "Allow",
+                           "priority": 110,
+                           "direction": "Inbound"
+                     }
+                   },
+                   {
+                     "name": "Allow-VNet-Rule",
+                     "properties": {
+                           "description": "Allow VNet traffic",
+                           "protocol": "*",
+                           "sourcePortRange": "*",
+                           "destinationPortRange": "*",
+                           "sourceAddressPrefix": "10.4.0.0/16",
+                           "destinationAddressPrefix": "*",
+                           "access": "Allow",
+                           "priority": 130,
+                           "direction": "Inbound"
+                     }
+                   }
+                ]
+          }
+       },
+       {
+          "apiVersion": "2023-06-01",
+          "type": "Microsoft.Network/networkInterfaces",
+          "name": "[variables('vmNic0Name')]",
+          "location": "[parameters('location')]",
+          "dependsOn": [
+             "[resourceId('Microsoft.Network/networkSecurityGroups',variables('mgtNsgName'))]",
+             "[resourceId('Microsoft.Network/virtualNetworks',parameters('virtualNetworkName'))]",
+             "[resourceId('Microsoft.Network/publicIPAddresses', variables('vmMgmtPublicIPAddressName'))]"
+          ],
+          "properties": {
+             "ipConfigurations": [
+                {
+                   "name": "ipconfig1",
+                   "properties": {
+                      "privateIPAllocationMethod": "Static",
+                      "privateIPAddress": "[parameters('mgmtSubnetIP')]",
+                      "subnet": {
+                         "id": "[variables('subnet1Ref')]"
+                      },
+                      "publicIPAddress": {
+                         "id": "[resourceId('Microsoft.Network/publicIPAddresses/', variables('vmMgmtPublicIPAddressName'))]"
+                      }
+                   }
+                }
+             ],
+             "networkSecurityGroup": {
+                "id": "[resourceId('Microsoft.Network/networkSecurityGroups', variables('mgtNsgName'))]"
+             },
+             "enableAcceleratedNetworking": false,
+             "enableIPForwarding": true
+          }
+       },
+       {
+          "apiVersion": "2023-06-01",
+          "type": "Microsoft.Network/networkInterfaces",
+          "name": "[variables('vmNic1Name')]",
+          "location": "[parameters('location')]",
+          "dependsOn": [
+             "[resourceId('Microsoft.Network/networkSecurityGroups',variables('dataNsgName'))]",
+             "[resourceId('Microsoft.Network/virtualNetworks',parameters('virtualNetworkName'))]"
+          ],
+          "properties": {
+             "ipConfigurations": [
+                {
+                   "name": "ipconfig1",
+                   "properties": {
+                      "privateIPAllocationMethod": "Static",
+                      "privateIPAddress": "[parameters('diagSubnetIP')]",
+                      "subnet": {
+                         "id": "[variables('subnet2Ref')]"
+                      }
+                   }
+                }
+             ],
+             "enableAcceleratedNetworking": false,
+             "enableIPForwarding": true
+          }
+       },
+       {
+          "apiVersion": "2023-06-01",
+          "type": "Microsoft.Network/networkInterfaces",
+          "name": "[variables('vmNic2Name')]",
+          "location": "[parameters('location')]",
+          "dependsOn": [
+             "[resourceId('Microsoft.Network/virtualNetworks', parameters('virtualNetworkName'))]",
+             "[resourceId('Microsoft.Network/networkSecurityGroups',variables('dataNsgName'))]"
+          ],
+          "properties": {
+             "ipConfigurations": [
+                {
+                   "name": "ipconfig1",
+                   "properties": {
+                      "privateIPAllocationMethod": "Static",
+                      "privateIPAddress": "[parameters('insideTransitFtdIP')]",
+                      "subnet": {
+                         "id": "[variables('insideTransitSubnetRef')]"
+                      }
+                   }
+                }
+             ],
+             "networkSecurityGroup": {
+                "id": "[resourceId('Microsoft.Network/networkSecurityGroups', variables('dataNsgName'))]"
+             },
+             "enableAcceleratedNetworking": true,
+             "enableIPForwarding": true
+          }
+       },
+       {
+          "apiVersion": "2023-06-01",
+          "type": "Microsoft.Network/networkInterfaces",
+          "name": "[variables('vmNic3Name')]",
+          "location": "[parameters('location')]",
+          "dependsOn": [
+             "[resourceId('Microsoft.Network/virtualNetworks', parameters('virtualNetworkName'))]",
+             "[resourceId('Microsoft.Network/networkSecurityGroups',variables('dataNsgName'))]"
+          ],
+          "properties": {
+             "ipConfigurations": [
+                {
+                   "name": "ipconfig1",
+                   "properties": {
+                      "privateIPAllocationMethod": "Static",
+                      "privateIPAddress": "[parameters('outsideTransitFtdIP')]",
+                      "subnet": {
+                         "id": "[variables('outsideTransitSubnetRef')]"
+                      }
+                   }
+                }
+             ],
+             "networkSecurityGroup": {
+                "id": "[resourceId('Microsoft.Network/networkSecurityGroups', variables('dataNsgName'))]"
+             },
+             "enableAcceleratedNetworking": true,
+             "enableIPForwarding": true
+          }
+       },
+       {
+         "apiVersion": "2023-06-01",
+         "type": "Microsoft.Network/networkInterfaces",
+         "name": "[variables('insideMachine1NicName')]",
+         "location": "[parameters('location')]",
+         "dependsOn": [
+            "[resourceId('Microsoft.Network/virtualNetworks/subnets', parameters('virtualNetworkName'), parameters('insideSubnetName'))]",
+            "[resourceId('Microsoft.Network/networkSecurityGroups',variables('dataNsgName'))]"
+         ],
+         "properties": {
+            "ipConfigurations": [
+               {
+                  "name": "ipconfig1",
+                  "properties": {
+                     "privateIPAllocationMethod": "Static",
+                     "privateIPAddress": "[parameters('insideMachine1IP')]",
+                     "subnet": {
+                        "id": "[variables('insideSubnetRef')]"
+                     }
+                  }
+               }
+            ],
+            "networkSecurityGroup": {
+               "id": "[resourceId('Microsoft.Network/networkSecurityGroups', variables('dataNsgName'))]"
+            },
+            "enableAcceleratedNetworking": true,
+            "enableIPForwarding": true
+         }
+       },
+       {
+         "apiVersion": "2023-06-01",
+         "type": "Microsoft.Network/networkInterfaces",
+         "name": "[variables('insideMachine2NicName')]",
+         "location": "[parameters('location')]",
+         "dependsOn": [
+            "[resourceId('Microsoft.Network/virtualNetworks/subnets', parameters('virtualNetworkName'), parameters('insideSubnetName'))]",
+            "[resourceId('Microsoft.Network/networkSecurityGroups',variables('dataNsgName'))]"
+         ],
+         "properties": {
+            "ipConfigurations": [
+               {
+                  "name": "ipconfig1",
+                  "properties": {
+                     "privateIPAllocationMethod": "Static",
+                     "privateIPAddress": "[parameters('insideMachine2IP')]",
+                     "subnet": {
+                        "id": "[variables('insideSubnetRef')]"
+                     }
+                  }
+               }
+            ],
+            "networkSecurityGroup": {
+               "id": "[resourceId('Microsoft.Network/networkSecurityGroups', variables('dataNsgName'))]"
+            },
+            "enableAcceleratedNetworking": true,
+            "enableIPForwarding": true
+         }
+       },
+       {
+         "apiVersion": "2023-06-01",
+         "type": "Microsoft.Network/networkInterfaces",
+         "name": "[variables('outsideMachineNicName')]",
+         "location": "[parameters('location')]",
+         "dependsOn": [
+            "[resourceId('Microsoft.Network/virtualNetworks/subnets', parameters('virtualNetworkName'), parameters('outsideSubnetName'))]",
+            "[resourceId('Microsoft.Network/networkSecurityGroups',variables('dataNsgName'))]",
+            "[resourceId('Microsoft.Network/publicIPAddresses', variables('outsideMachinePublicIPName'))]"
+         ],
+         "properties": {
+            "ipConfigurations": [
+               {
+                  "name": "ipconfig1",
+                  "properties": {
+                     "privateIPAllocationMethod": "Static",
+                     "privateIPAddress": "[parameters('outsideMachineIP')]",
+                     "subnet": {
+                        "id": "[variables('outsideSubnetRef')]"
+                     },
+                     "publicIPAddress": {
+                        "id": "[resourceId('Microsoft.Network/publicIPAddresses/', variables('outsideMachinePublicIPName'))]"
+                     }
+                  }
+               }
+            ],
+            "networkSecurityGroup": {
+               "id": "[resourceId('Microsoft.Network/networkSecurityGroups', variables('dataNsgName'))]"
+            },
+            "enableAcceleratedNetworking": true,
+            "enableIPForwarding": true
+         }
+       },
+       {
+          "apiVersion": "2022-03-01",
+          "type": "Microsoft.Compute/virtualMachines",
+          "name": "[parameters('vmName')]",
+          "location": "[parameters('location')]",
+          "plan": {
+                "name": "[variables('imageReference')[parameters('ftdOSVersion')].sku]",
+                "product": "cisco-ftdv",
+                "publisher": "cisco"
+          },
+          "dependsOn": [
+             "[resourceId('Microsoft.Network/networkInterfaces',variables('vmNic0Name'))]",
+             "[resourceId('Microsoft.Network/networkInterfaces',variables('vmNic1Name'))]",
+             "[resourceId('Microsoft.Network/networkInterfaces',variables('vmNic2Name'))]",
+             "[resourceId('Microsoft.Network/networkInterfaces',variables('vmNic3Name'))]"
+          ],
+          "properties": {
+             "hardwareProfile": {
+                "vmSize": "[parameters('vmSize')]"
+             },
+             "osProfile": {
+                "computername": "[parameters('vmName')]",
+                "adminUsername": "[parameters('AdminUsername')]",
+                "adminPassword": "[parameters('AdminPassword')]",
+                "customData": "[base64(parameters('customData'))]"
+             },
+             "storageProfile": {
+               "imageReference": "[variables('imageReference')[parameters('ftdOSVersion')]]",
+                "osDisk": {
+                  "createOption": "FromImage",
+                  "managedDisk": {
+                     "storageAccountType": "[variables('osDiskType')]"
+                  }
+                }
+             },
+             "networkProfile": {
+                "networkInterfaces": [
+                   {
+                      "properties": {
+                         "primary": true
+                      },
+                      "id": "[resourceId('Microsoft.Network/networkInterfaces', variables('vmNic0Name'))]"
+                   },
+                   {
+                      "properties": {
+                         "primary": false
+                      },
+                      "id": "[resourceId('Microsoft.Network/networkInterfaces', variables('vmNic1Name'))]"
+                   },
+                   {
+                      "properties": {
+                         "primary": false
+                      },
+                      "id": "[resourceId('Microsoft.Network/networkInterfaces', variables('vmNic2Name'))]"
+                   },
+                   {
+                      "properties": {
+                         "primary": false
+                      },
+                      "id": "[resourceId('Microsoft.Network/networkInterfaces', variables('vmNic3Name'))]"
+                   }
+                ]
+             }
+          },
+          "zones": "[variables('selectedAvailZone')]"
+       },
+       {
+         "apiVersion": "2022-03-01",
+         "type": "Microsoft.Compute/virtualMachines",
+         "name": "[parameters('insideMachine1')]",
+         "location": "[parameters('location')]",
+         "dependsOn": [
+             "[resourceId('Microsoft.Network/networkInterfaces',variables('insideMachine1NicName'))]"
+          ],
+          "properties": {
+            "hardwareProfile": {
+               "vmSize": "[parameters('vmHostSize')]"
+            },
+            "osProfile": {
+               "computerName": "[parameters('insideMachine1')]",
+               "adminUsername": "ubuntu-inside1",
+               "adminPassword": "[parameters('adminPassword')]"
+            },
+            "storageProfile": {
+               "imageReference": "[variables('imageReference')[parameters('ubuntuOSVersion')]]",
+               "osDisk": {
+                  "createOption": "FromImage",
+                  "managedDisk": {
+                     "storageAccountType": "[variables('osDiskType')]"
+                  }
+               }
+            },
+            "networkProfile": {
+              "networkInterfaces": [
+               {
+                  "properties": {
+                     "primary": true
+                  },
+                  "id": "[resourceId('Microsoft.Network/networkInterfaces', variables('insideMachine1NicName'))]"
+               }
+              ]
+            }
+          },
+          "zones": "[variables('selectedAvailZone')]"
+       },
+       {
+         "apiVersion": "2022-03-01",
+         "type": "Microsoft.Compute/virtualMachines",
+         "name": "[parameters('insideMachine2')]",
+         "location": "[parameters('location')]",
+         "dependsOn": [
+             "[resourceId('Microsoft.Network/networkInterfaces',variables('insideMachine2NicName'))]"
+          ],
+          "properties": {
+            "hardwareProfile": {
+               "vmSize": "[parameters('vmHostSize')]"
+            },
+            "osProfile": {
+               "computerName": "[parameters('insideMachine2')]",
+               "adminUsername": "ubuntu-inside2",
+               "adminPassword": "[parameters('adminPassword')]"
+            },
+            "storageProfile": {
+               "imageReference": "[variables('imageReference')[parameters('ubuntuOSVersion')]]",
+               "osDisk": {
+                  "createOption": "FromImage",
+                  "managedDisk": {
+                     "storageAccountType": "[variables('osDiskType')]"
+                  }
+               }
+            },
+            "networkProfile": {
+              "networkInterfaces": [
+               {
+                  "properties": {
+                     "primary": true
+                  },
+                  "id": "[resourceId('Microsoft.Network/networkInterfaces', variables('insideMachine2NicName'))]"
+               }
+              ]
+            }
+          },
+          "zones": "[variables('selectedAvailZone')]"
+       },
+       {
+         "apiVersion": "2022-03-01",
+         "type": "Microsoft.Compute/virtualMachines",
+         "name": "[parameters('outsideMachine')]",
+         "location": "[parameters('location')]",
+         "dependsOn": [
+             "[resourceId('Microsoft.Network/networkInterfaces',variables('outsideMachineNicName'))]"
+          ],
+          "properties": {
+            "hardwareProfile": {
+               "vmSize": "[parameters('vmHostSize')]"
+            },
+            "osProfile": {
+               "computerName": "[parameters('outsideMachine')]",
+               "adminUsername": "ubuntu-outside",
+               "adminPassword": "[parameters('adminPassword')]"
+            },
+            "storageProfile": {
+               "imageReference": "[variables('imageReference')[parameters('ubuntuOSVersion')]]",
+               "osDisk": {
+                  "createOption": "FromImage",
+                  "managedDisk": {
+                     "storageAccountType": "[variables('osDiskType')]"
+                  }
+               }
+            },
+            "networkProfile": {
+              "networkInterfaces": [
+               {
+                  "properties": {
+                     "primary": true
+                  },
+                  "id": "[resourceId('Microsoft.Network/networkInterfaces', variables('outsideMachineNicName'))]"
+               }
+              ]
+            }
+          },
+          "zones": "[variables('selectedAvailZone')]"
+       },
+       {
+         "type": "Microsoft.Resources/deploymentScripts",
+         "apiVersion": "2020-10-01",
+         "name": "triggerFtdConfiguration",
+         "location": "[parameters('location')]",
+         "kind": "AzureCLI",
+         "dependsOn": [
+           "[resourceId('Microsoft.Compute/virtualMachines', parameters('vmName'))]",
+           "[resourceId('Microsoft.Compute/virtualMachines', parameters('insideMachine1'))]",
+           "[resourceId('Microsoft.Compute/virtualMachines', parameters('insideMachine2'))]",
+           "[resourceId('Microsoft.Compute/virtualMachines', parameters('outsideMachine'))]",
+           "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', 'ftd-deployscript-identity')]"
+         ],
+         "identity": {
+           "type": "UserAssigned",
+           "userAssignedIdentities": {
+             "[resourceId('Microsoft.ManagedIdentity/userAssignedIdentities', 'ftd-deployscript-identity')]": {}
+           }
+         },
+         "properties": {
+           "azCliVersion": "2.40.0",
+           "timeout": "PT30M",
+           "retentionInterval": "P1D",
+           "scriptContent": "[format('curl -sf -X POST \"{0}/api/ConfigureFtd?code={1}\" -H \"Content-Type: application/json\" -d ''{{\"scc_token\":\"{2}\",\"scc_base_url\":\"{3}\",\"cdfmc_host\":\"{4}\",\"ftd_name\":\"{5}\",\"access_policy\":\"{6}\",\"ftdv_mgmt_ip\":\"{7}\",\"ftdv_password\":\"{8}\"}}'' || true', parameters('functionAppUrl'), parameters('functionAppKey'), parameters('sccToken'), parameters('sccBaseUrl'), parameters('cdfmcHost'), parameters('ftdName'), parameters('accessPolicy'), reference(resourceId('Microsoft.Network/publicIPAddresses', variables('vmMgmtPublicIPAddressName'))).ipAddress, parameters('adminPassword'))]"
+         }
+       }
+    ],
+    "outputs": {
+      "vmMgmtPublicIP": {
+         "type": "string",
+         "value": "[reference(resourceId('Microsoft.Network/publicIPAddresses', variables('vmMgmtPublicIPAddressName'))).ipAddress]"
+      },
+      "outsideMachinePublicIP": {
+         "type": "string",
+         "value": "[reference(resourceId('Microsoft.Network/publicIPAddresses', variables('outsideMachinePublicIPName'))).ipAddress]"
+      }
+   }
+}

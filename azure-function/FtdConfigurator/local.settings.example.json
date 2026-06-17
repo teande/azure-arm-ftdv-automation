@@ -1,0 +1,21 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "FUNCTIONS_WORKER_RUNTIME": "dotnet-isolated",
+    "SCC_TOKEN": "REPLACE_WITH_SCC_API_TOKEN",
+    "SCC_BASE_URL": "https://us.manage.security.cisco.com",
+    "CDFMC_HOST": "REPLACE_WITH_CDFMC_HOST",
+    "FTD_NAME": "AZURE_ARM_ftd",
+    "ACCESS_POLICY": "AZURE_ARM Firewall Policy",
+    "FTDV_MGMT_IP": "REPLACE_WITH_FTDV_MGMT_PUBLIC_IP",
+    "FTDV_PASSWORD": "Cisco@123",
+    "INSIDE_ZONE": "arm_InZone02",
+    "OUTSIDE_ZONE": "arm_OutZone02",
+    "INSIDE_NIC_NAME": "inside",
+    "INSIDE_NIC_INTERFACE": "Ethernet0/0",
+    "OUTSIDE_NIC_NAME": "outside01",
+    "OUTSIDE_NIC_INTERFACE": "Ethernet0/1",
+    "OUTSIDE_GW_IP": "10.4.5.1"
+  }
+}
